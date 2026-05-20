@@ -16,6 +16,10 @@ src/main/resources/application-local.yml
 src/main/resources/application-prod.yml
 src/main/resources/application.yml
 
+# K8s Secret
+secret.yml
+*-secret.yml
+
 # 인증서 / 키
 *.p12
 *.jks
