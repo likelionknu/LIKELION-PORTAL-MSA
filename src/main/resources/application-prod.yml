@@ -1,0 +1,23 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: ${PORTAL_DB_URL}
+    driver-class-name: org.mariadb.jdbc.Driver
+    username: ${PORTAL_DB_USERNAME:root}
+    password: ${PORTAL_DB_PASSWORD}
+
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT}
+      password: ${REDIS_PASSWORD}
+
+services:
+  auth:
+    url: ${SERVICES_AUTH_URL:http://auth-service:8080}
+  ecampus:
+    url: ${SERVICES_ECAMPUS_URL:http://ecampus-service:8080}
+  portal:
+    url: ${SERVICES_PORTAL_URL:http://portal-service:8080}

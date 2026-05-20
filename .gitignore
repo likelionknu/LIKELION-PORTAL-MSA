@@ -11,10 +11,6 @@ out/
 # macOS
 .DS_Store
 
-# Spring Boot - 민감 정보 포함 설정 파일
-src/main/resources/application-local.yml
-src/main/resources/application-prod.yml
-src/main/resources/application.yml
 
 # K8s Secret
 secret.yml
