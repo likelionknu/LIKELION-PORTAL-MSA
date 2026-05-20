@@ -1,0 +1,24 @@
+# Gradle
+.gradle/
+build/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+out/
+
+# macOS
+.DS_Store
+
+# Spring Boot - 민감 정보 포함 설정 파일
+src/main/resources/application-local.yml
+src/main/resources/application-prod.yml
+src/main/resources/application.yml
+
+# 인증서 / 키
+*.p12
+*.jks
+*.pem
+config/
+certs/

@@ -1,0 +1,44 @@
+spring:
+  application:
+    name: portal-service
+
+  jpa:
+    database-platform: org.hibernate.dialect.MariaDBDialect
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: false
+        show_sql: false
+
+  datasource:
+    url: jdbc:mariadb://localhost:3306/portal
+    driver-class-name: org.mariadb.jdbc.Driver
+    username:
+    password:
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+jwt:
+  secret:
+  access-token:
+    expire-time: 86400000
+  refresh-token:
+    expire-time: 604800000
+
+services:
+  auth:
+    url: http://localhost:8081
+  ecampus:
+    url: http://localhost:8083
+
+server:
+  port: 8084
