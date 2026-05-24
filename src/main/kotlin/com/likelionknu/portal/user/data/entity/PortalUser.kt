@@ -1,7 +1,6 @@
 package com.likelionknu.portal.user.data.entity
 
 import com.likelionknu.portal.common.entity.BaseEntity
-import com.likelionknu.portal.user.data.enums.ClubRole
 import com.likelionknu.portal.user.data.enums.MemberStatus
 import com.likelionknu.portal.user.data.enums.Part
 import jakarta.persistence.*
@@ -25,10 +24,6 @@ class PortalUser(
     var part: Part = Part.RESERVE,
 
     var generation: Int? = null,
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    var clubRole: ClubRole = ClubRole.PENDING,
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
