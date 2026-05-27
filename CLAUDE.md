@@ -34,6 +34,18 @@
 - Swagger: `http://localhost:8084/swagger-ui/index.html`
 - yml 파일 커밋 O / secret.yml 커밋 X (.gitignore 등록됨)
 
+## 개발 프로세스
+1. 이슈 생성
+2. 이슈 기반 브랜치 생성 (`feat/#이슈번호`)
+3. 개발 완료 후 PR 생성
+4. 코드 리뷰 및 승인 (2명) 후 merge
+
+## 커밋 규칙
+- `feat`: 새 기능 추가
+- `fix`: 버그 수정
+- `refactor`: 코드 리팩토링
+- `chore`: 작은 수정
+
 ## 진행 현황
 - [x] K8s 설정 (LIKELION-MSA에 portal 추가)
 - [x] Entity / Repository 작성 (ERD 기반)
