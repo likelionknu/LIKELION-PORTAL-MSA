@@ -27,3 +27,9 @@ jwt:
     expire-time: ${JWT_ACCESS_EXPIRE:86400000}
   refresh-token:
     expire-time: ${JWT_REFRESH_EXPIRE:604800000}
+
+services:
+  auth:
+    url: ${SERVICES_AUTH_URL:http://localhost:8080}
+  ecampus:
+    url: ${SERVICES_ECAMPUS_URL:http://localhost:8083}

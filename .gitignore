@@ -20,5 +20,5 @@ secret.yml
 *.p12
 *.jks
 *.pem
-config/
+/config/
 certs/
