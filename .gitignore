@@ -12,6 +12,9 @@ out/
 .DS_Store
 
 
+# Claude Code
+.claude/settings.local.json
+
 # K8s Secret
 secret.yml
 *-secret.yml
