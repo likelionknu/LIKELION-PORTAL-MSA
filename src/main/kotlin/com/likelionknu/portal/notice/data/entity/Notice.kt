@@ -35,9 +35,6 @@ class Notice(
     @JoinColumn(name = "author_id", nullable = false)
     val author: PortalUser,
 
-    @Column(length = 255)
-    var authorNameSnapshot: String? = null,
-
     @Column(nullable = false)
     var isPinned: Boolean = false,
 

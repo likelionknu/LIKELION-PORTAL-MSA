@@ -30,9 +30,6 @@ class Document(
     @JoinColumn(name = "author_id", nullable = false)
     val author: PortalUser,
 
-    @Column(length = 255)
-    var authorNameSnapshot: String? = null,
-
     var deletedAt: LocalDateTime? = null,
 
 ) : BaseEntity() {

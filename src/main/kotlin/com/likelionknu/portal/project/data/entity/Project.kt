@@ -35,12 +35,6 @@ class Project(
     @JoinColumn(name = "author_id", nullable = false)
     val author: PortalUser,
 
-    @Column(length = 255)
-    var authorNameSnapshot: String? = null,
-
-    @Column(length = 500)
-    var authorAvatarSnapshot: String? = null,
-
     @Column(length = 64)
     var thumbnailColor: String? = null,
 
