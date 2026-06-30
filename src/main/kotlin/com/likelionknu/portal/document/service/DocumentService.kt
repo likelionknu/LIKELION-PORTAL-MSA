@@ -1,0 +1,79 @@
+package com.likelionknu.portal.document.service
+
+import com.likelionknu.portal.common.auth.AdminAuthorizer
+import com.likelionknu.portal.common.exception.DocumentNotFoundException
+import com.likelionknu.portal.common.exception.UserNotFoundException
+import com.likelionknu.portal.document.data.dto.request.DocumentCreateRequest
+import com.likelionknu.portal.document.data.dto.request.DocumentUpdateRequest
+import com.likelionknu.portal.document.data.dto.response.DocumentResponse
+import com.likelionknu.portal.document.data.entity.Document
+import com.likelionknu.portal.document.data.repository.DocumentRepository
+import com.likelionknu.portal.user.data.repository.PortalUserRepository
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import java.time.LocalDateTime
+
+@Service
+class DocumentService(
+    private val documentRepository: DocumentRepository,
+    private val portalUserRepository: PortalUserRepository,
+    private val adminAuthorizer: AdminAuthorizer,
+) {
+
+    @Transactional
+    fun create(email: String, request: DocumentCreateRequest): DocumentResponse {
+        adminAuthorizer.requireAdmin(email)
+        val author = portalUserRepository.findByAuthEmail(email)
+            .orElseThrow { UserNotFoundException() }
+
+        val document = Document(
+            title = request.title,
+            category = request.category,
+            summary = request.summary,
+            bodyMd = request.bodyMd,
+            pinned = request.pinned,
+            author = author,
+        )
+        return DocumentResponse.from(documentRepository.save(document))
+    }
+
+    @Transactional
+    fun update(email: String, documentId: Long, request: DocumentUpdateRequest): DocumentResponse {
+        adminAuthorizer.requireAdmin(email)
+        val document = findActiveDocument(documentId)
+
+        document.title = request.title
+        document.category = request.category
+        document.summary = request.summary
+        document.bodyMd = request.bodyMd
+        document.pinned = request.pinned
+        return DocumentResponse.from(document)
+    }
+
+    @Transactional
+    fun delete(email: String, documentId: Long) {
+        adminAuthorizer.requireAdmin(email)
+        val document = findActiveDocument(documentId)
+
+        document.deletedAt = LocalDateTime.now()
+    }
+
+    @Transactional
+    fun togglePin(email: String, documentId: Long): DocumentResponse {
+        adminAuthorizer.requireAdmin(email)
+        val document = findActiveDocument(documentId)
+
+        document.pinned = !document.pinned
+        return DocumentResponse.from(document)
+    }
+
+    private fun findActiveDocument(documentId: Long): Document {
+        val document = documentRepository.findById(documentId)
+            .orElseThrow { DocumentNotFoundException() }
+        // 이미 소프트 삭제된 문서는 없는 것으로 취급한다.
+        if (document.deletedAt != null) {
+            throw DocumentNotFoundException()
+        }
+        return document
+    }
+}

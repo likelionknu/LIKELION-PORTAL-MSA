@@ -13,7 +13,7 @@ class GlobalExceptionHandler {
 
     private val log = LoggerFactory.getLogger(GlobalExceptionHandler::class.java)
 
-    @ExceptionHandler(UserNotFoundException::class, NoticeNotFoundException::class)
+    @ExceptionHandler(UserNotFoundException::class, NoticeNotFoundException::class, DocumentNotFoundException::class)
     fun handleNotFound(e: PortalException): ResponseEntity<ApiResponse<Nothing>> =
         ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiResponse.error(e.message!!))
 
