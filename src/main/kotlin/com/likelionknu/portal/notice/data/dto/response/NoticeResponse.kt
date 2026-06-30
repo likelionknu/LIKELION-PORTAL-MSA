@@ -1,0 +1,33 @@
+package com.likelionknu.portal.notice.data.dto.response
+
+import com.likelionknu.portal.notice.data.entity.Notice
+import com.likelionknu.portal.notice.data.enums.NoticeSource
+import java.time.LocalDateTime
+
+data class NoticeResponse(
+    val id: Long,
+    val source: NoticeSource,
+    val title: String,
+    val contentMd: String?,
+    val isPinned: Boolean,
+    val views: Int,
+    val authorEmail: String,
+    val publishedAt: LocalDateTime,
+    val createdAt: LocalDateTime,
+    val updatedAt: LocalDateTime,
+) {
+    companion object {
+        fun from(notice: Notice): NoticeResponse = NoticeResponse(
+            id = notice.id,
+            source = notice.source,
+            title = notice.title,
+            contentMd = notice.contentMd,
+            isPinned = notice.isPinned,
+            views = notice.views,
+            authorEmail = notice.author.authEmail,
+            publishedAt = notice.publishedAt,
+            createdAt = notice.createdAt,
+            updatedAt = notice.updatedAt,
+        )
+    }
+}
