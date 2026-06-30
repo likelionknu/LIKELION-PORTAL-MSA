@@ -65,7 +65,6 @@ class NoticeService(
     private fun findPortalNotice(noticeId: Long): Notice {
         val notice = noticeRepository.findById(noticeId)
             .orElseThrow { NoticeNotFoundException() }
-        // 외부 연동(ECAMPUS) 공지는 portal에서 수정/삭제 대상이 아니다.
         if (notice.source != NoticeSource.PORTAL) {
             throw NoticeNotFoundException()
         }

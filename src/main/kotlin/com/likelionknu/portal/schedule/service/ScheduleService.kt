@@ -1,0 +1,82 @@
+package com.likelionknu.portal.schedule.service
+
+import com.likelionknu.portal.common.auth.AdminAuthorizer
+import com.likelionknu.portal.common.exception.BadRequestException
+import com.likelionknu.portal.common.exception.ScheduleNotFoundException
+import com.likelionknu.portal.common.exception.UserNotFoundException
+import com.likelionknu.portal.schedule.data.dto.request.ScheduleCreateRequest
+import com.likelionknu.portal.schedule.data.dto.request.ScheduleUpdateRequest
+import com.likelionknu.portal.schedule.data.dto.response.ScheduleResponse
+import com.likelionknu.portal.schedule.data.entity.Schedule
+import com.likelionknu.portal.schedule.data.repository.ScheduleRepository
+import com.likelionknu.portal.user.data.repository.PortalUserRepository
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import java.time.LocalDateTime
+
+@Service
+class ScheduleService(
+    private val scheduleRepository: ScheduleRepository,
+    private val portalUserRepository: PortalUserRepository,
+    private val adminAuthorizer: AdminAuthorizer,
+) {
+
+    @Transactional
+    fun create(email: String, request: ScheduleCreateRequest): ScheduleResponse {
+        adminAuthorizer.requireAdmin(email)
+        validatePeriod(request.startAt, request.endAt)
+        val createdBy = portalUserRepository.findByAuthEmail(email)
+            .orElseThrow { UserNotFoundException() }
+
+        val schedule = Schedule(
+            title = request.title,
+            startAt = request.startAt,
+            endAt = request.endAt,
+            isAllDay = request.isAllDay,
+            location = request.location,
+            category = request.category,
+            description = request.description,
+            createdBy = createdBy,
+        )
+        return ScheduleResponse.from(scheduleRepository.save(schedule))
+    }
+
+    @Transactional
+    fun update(email: String, scheduleId: Long, request: ScheduleUpdateRequest): ScheduleResponse {
+        adminAuthorizer.requireAdmin(email)
+        validatePeriod(request.startAt, request.endAt)
+        val schedule = findSchedule(scheduleId)
+
+        schedule.title = request.title
+        schedule.startAt = request.startAt
+        schedule.endAt = request.endAt
+        schedule.isAllDay = request.isAllDay
+        schedule.location = request.location
+        schedule.category = request.category
+        schedule.description = request.description
+        return ScheduleResponse.from(schedule)
+    }
+
+    @Transactional
+    fun delete(email: String, scheduleId: Long) {
+        adminAuthorizer.requireAdmin(email)
+        val schedule = findSchedule(scheduleId)
+        scheduleRepository.delete(schedule)
+    }
+
+    @Transactional(readOnly = true)
+    fun getDetail(email: String, scheduleId: Long): ScheduleResponse {
+        adminAuthorizer.requireAdmin(email)
+        return ScheduleResponse.from(findSchedule(scheduleId))
+    }
+
+    private fun findSchedule(scheduleId: Long): Schedule =
+        scheduleRepository.findById(scheduleId)
+            .orElseThrow { ScheduleNotFoundException() }
+
+    private fun validatePeriod(startAt: LocalDateTime, endAt: LocalDateTime?) {
+        if (endAt != null && endAt.isBefore(startAt)) {
+            throw BadRequestException("종료 일시는 시작 일시보다 빠를 수 없습니다.")
+        }
+    }
+}

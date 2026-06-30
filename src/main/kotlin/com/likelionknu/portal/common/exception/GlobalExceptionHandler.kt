@@ -13,13 +13,22 @@ class GlobalExceptionHandler {
 
     private val log = LoggerFactory.getLogger(GlobalExceptionHandler::class.java)
 
-    @ExceptionHandler(UserNotFoundException::class, NoticeNotFoundException::class, DocumentNotFoundException::class)
+    @ExceptionHandler(
+        UserNotFoundException::class,
+        NoticeNotFoundException::class,
+        DocumentNotFoundException::class,
+        ScheduleNotFoundException::class,
+    )
     fun handleNotFound(e: PortalException): ResponseEntity<ApiResponse<Nothing>> =
         ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiResponse.error(e.message!!))
 
     @ExceptionHandler(ForbiddenException::class)
     fun handleForbidden(e: ForbiddenException): ResponseEntity<ApiResponse<Nothing>> =
         ResponseEntity.status(HttpStatus.FORBIDDEN).body(ApiResponse.error(e.message!!))
+
+    @ExceptionHandler(BadRequestException::class)
+    fun handleBadRequest(e: BadRequestException): ResponseEntity<ApiResponse<Nothing>> =
+        ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ApiResponse.error(e.message!!))
 
     @ExceptionHandler(MethodArgumentNotValidException::class)
     fun handleValidation(e: MethodArgumentNotValidException): ResponseEntity<ApiResponse<Nothing>> {
