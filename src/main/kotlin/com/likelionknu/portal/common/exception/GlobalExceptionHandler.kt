@@ -18,6 +18,7 @@ class GlobalExceptionHandler {
         NoticeNotFoundException::class,
         DocumentNotFoundException::class,
         ScheduleNotFoundException::class,
+        ProjectNotFoundException::class,
     )
     fun handleNotFound(e: PortalException): ResponseEntity<ApiResponse<Nothing>> =
         ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiResponse.error(e.message!!))

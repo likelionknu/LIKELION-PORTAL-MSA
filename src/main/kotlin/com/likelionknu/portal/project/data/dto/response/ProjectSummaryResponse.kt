@@ -1,0 +1,43 @@
+package com.likelionknu.portal.project.data.dto.response
+
+import com.likelionknu.portal.project.data.entity.Project
+import com.likelionknu.portal.project.data.enums.ProjectCategory
+import com.likelionknu.portal.project.data.enums.ProjectStatus
+import java.time.LocalDateTime
+
+/** 목록(대시보드·프로젝트 탭) 카드용 요약 응답 */
+data class ProjectSummaryResponse(
+    val id: Long,
+    val title: String,
+    val summary: String?,
+    val category: ProjectCategory,
+    val status: ProjectStatus,
+    val thumbnailColor: String?,
+    val githubUrl: String?,
+    val demoUrl: String?,
+    val authorEmail: String,
+    val likesCount: Int,
+    val views: Int,
+    val contributorsCount: Int,
+    val tags: List<String>,
+    val createdAt: LocalDateTime,
+) {
+    companion object {
+        fun of(project: Project, tags: List<String>): ProjectSummaryResponse = ProjectSummaryResponse(
+            id = project.id,
+            title = project.title,
+            summary = project.summary,
+            category = project.category,
+            status = project.status,
+            thumbnailColor = project.thumbnailColor,
+            githubUrl = project.githubUrl,
+            demoUrl = project.demoUrl,
+            authorEmail = project.author.authEmail,
+            likesCount = project.likesCount,
+            views = project.views,
+            contributorsCount = project.contributorsCount,
+            tags = tags,
+            createdAt = project.createdAt,
+        )
+    }
+}
