@@ -20,6 +20,7 @@ data class ProjectSummaryResponse(
     val likesCount: Int,
     val views: Int,
     val contributorsCount: Int,
+    val hidden: Boolean,
     val tags: List<String>,
     val createdAt: LocalDateTime,
 ) {
@@ -38,6 +39,7 @@ data class ProjectSummaryResponse(
             likesCount = project.likesCount,
             views = project.views,
             contributorsCount = project.contributorsCount,
+            hidden = project.hiddenAt != null,
             tags = tags,
             createdAt = project.createdAt,
         )

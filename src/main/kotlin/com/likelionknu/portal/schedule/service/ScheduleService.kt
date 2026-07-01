@@ -46,15 +46,15 @@ class ScheduleService(
         )
         val saved = scheduleRepository.save(schedule)
 
-        // 새 일정을 전체 유저에게 알림으로 발송.
-        notificationService.fanOut(
-            type = NotificationType.SYSTEM,
-            title = "새 일정이 등록되었어요",
-            body = saved.title,
-            actionLabel = "보러가기",
-            actionHref = "/calendar",
-            excludeUserId = null,
-        )
+        // 일정 알림은 마이페이지 알림 설정에 없어 발송 제외 (공지/프로젝트만 발송)
+        // notificationService.fanOut(
+        //     type = NotificationType.SYSTEM,
+        //     title = "새 일정이 등록되었어요",
+        //     body = saved.title,
+        //     actionLabel = "보러가기",
+        //     actionHref = "/calendar",
+        //     excludeUserId = null,
+        // )
         return ScheduleResponse.from(saved)
     }
 

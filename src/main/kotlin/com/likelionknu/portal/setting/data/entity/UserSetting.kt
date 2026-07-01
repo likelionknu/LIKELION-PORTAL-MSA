@@ -9,9 +9,6 @@ import java.time.LocalDateTime
 @Table(name = "user_setting")
 class UserSetting(
 
-    @Id
-    val userId: Long,
-
     @OneToOne(fetch = FetchType.LAZY)
     @MapsId
     @JoinColumn(name = "user_id")
@@ -35,4 +32,8 @@ class UserSetting(
 
     @Column(nullable = false)
     var updatedAt: LocalDateTime = LocalDateTime.now(),
-)
+) {
+
+    @Id
+    var userId: Long = 0
+}

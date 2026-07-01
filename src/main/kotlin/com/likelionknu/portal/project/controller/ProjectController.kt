@@ -31,8 +31,10 @@ class ProjectController(
         @RequestParam(required = false) category: ProjectCategory?,
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = "12") size: Int,
+        @RequestParam(defaultValue = "false") includeHidden: Boolean,
+        @RequestHeader(value = "X-User-Email", required = false) email: String?,
     ): ApiResponse<PageResponse<ProjectSummaryResponse>> {
-        return ApiResponse.ok(projectService.getProjects(category, page, size))
+        return ApiResponse.ok(projectService.getProjects(category, page, size, includeHidden, email))
     }
 
     @PostMapping

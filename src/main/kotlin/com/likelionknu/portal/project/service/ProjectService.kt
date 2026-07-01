@@ -2,6 +2,7 @@ package com.likelionknu.portal.project.service
 
 import com.likelionknu.portal.common.auth.AdminAuthorizer
 import com.likelionknu.portal.common.auth.AuthorNameResolver
+import com.likelionknu.portal.common.exception.ForbiddenException
 import com.likelionknu.portal.common.exception.ProjectNotFoundException
 import com.likelionknu.portal.common.exception.UserNotFoundException
 import com.likelionknu.portal.common.response.PageResponse
@@ -72,13 +73,29 @@ class ProjectService(
     }
 
     @Transactional(readOnly = true)
-    fun getProjects(category: ProjectCategory?, page: Int, size: Int): PageResponse<ProjectSummaryResponse> {
+    fun getProjects(
+        category: ProjectCategory?,
+        page: Int,
+        size: Int,
+        includeHidden: Boolean,
+        email: String?,
+    ): PageResponse<ProjectSummaryResponse> {
         val pageable: Pageable = PageRequest.of(page, size)
-        val projects = if (category != null) {
+
+        val projects = if (includeHidden) {
+            // 숨김 포함은 관리자 전용
+            adminAuthorizer.requireAdmin(email ?: throw ForbiddenException("관리자만 사용할 수 있는 기능입니다."))
+            if (category != null) {
+                projectRepository.findAllByCategoryOrderByCreatedAtDesc(category, pageable)
+            } else {
+                projectRepository.findAllByOrderByCreatedAtDesc(pageable)
+            }
+        } else if (category != null) {
             projectRepository.findAllByHiddenAtIsNullAndCategoryOrderByCreatedAtDesc(category, pageable)
         } else {
             projectRepository.findAllByHiddenAtIsNullOrderByCreatedAtDesc(pageable)
         }
+
         val nameMap = authorNameResolver.resolveAll(projects.content.map { it.author.authEmail })
         return PageResponse.from(
             projects.map { ProjectSummaryResponse.of(it, findTags(it.id), nameMap[it.author.authEmail] ?: it.author.authEmail) }
