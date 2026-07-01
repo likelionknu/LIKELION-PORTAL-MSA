@@ -6,4 +6,5 @@ import org.springframework.data.jpa.repository.JpaRepository
 
 interface NoticeViewRepository : JpaRepository<NoticeView, NoticeViewId> {
     fun existsByIdNoticeIdAndIdUserId(noticeId: Long, userId: Long): Boolean
+    fun deleteAllByIdNoticeId(noticeId: Long)
 }

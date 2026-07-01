@@ -95,6 +95,8 @@ class NoticeService(
     fun delete(email: String, noticeId: Long) {
         adminAuthorizer.requireAdmin(email)
         val notice = findPortalNotice(noticeId)
+        // FK 제약: 조회 기록(notice_view)을 먼저 정리한 뒤 공지를 삭제한다.
+        noticeViewRepository.deleteAllByIdNoticeId(noticeId)
         noticeRepository.delete(notice)
     }
 

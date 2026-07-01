@@ -35,7 +35,8 @@ class Notification(
     @Column(length = 500)
     val actionHref: String? = null,
 
-    @Column(nullable = false)
+    // `read`는 MariaDB 예약어 → 백틱으로 이스케이프
+    @Column(name = "`read`", nullable = false)
     var read: Boolean = false,
 
     var readAt: LocalDateTime? = null,
