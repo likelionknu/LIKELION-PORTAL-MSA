@@ -12,6 +12,8 @@ import com.likelionknu.portal.project.data.entity.Project
 import com.likelionknu.portal.project.data.entity.ProjectTag
 import com.likelionknu.portal.project.data.entity.ProjectTagId
 import com.likelionknu.portal.project.data.enums.ProjectCategory
+import com.likelionknu.portal.notification.data.enums.NotificationType
+import com.likelionknu.portal.notification.service.NotificationService
 import com.likelionknu.portal.project.data.repository.ProjectLikeRepository
 import com.likelionknu.portal.project.data.repository.ProjectRepository
 import com.likelionknu.portal.project.data.repository.ProjectTagRepository
@@ -29,6 +31,7 @@ class ProjectService(
     private val projectLikeRepository: ProjectLikeRepository,
     private val portalUserRepository: PortalUserRepository,
     private val adminAuthorizer: AdminAuthorizer,
+    private val notificationService: NotificationService,
 ) {
 
     @Transactional
@@ -53,6 +56,16 @@ class ProjectService(
         )
 
         val tags = saveTags(project, request.tags)
+
+        // 새 프로젝트를 전체 유저에게 알림으로 뿌린다(등록자 제외).
+        notificationService.fanOut(
+            type = NotificationType.PROJECT,
+            title = "새 프로젝트가 공유되었어요",
+            body = "\"${project.title}\" 프로젝트가 등록되었어요.",
+            actionLabel = "보러가기",
+            actionHref = "/projects/${project.id}",
+            excludeUserId = author.id,
+        )
         return ProjectDetailResponse.of(project, tags)
     }
 

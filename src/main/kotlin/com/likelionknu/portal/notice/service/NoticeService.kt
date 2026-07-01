@@ -13,6 +13,8 @@ import com.likelionknu.portal.notice.data.entity.NoticeViewId
 import com.likelionknu.portal.notice.data.enums.NoticeSource
 import com.likelionknu.portal.notice.data.repository.NoticeRepository
 import com.likelionknu.portal.notice.data.repository.NoticeViewRepository
+import com.likelionknu.portal.notification.data.enums.NotificationType
+import com.likelionknu.portal.notification.service.NotificationService
 import com.likelionknu.portal.user.data.repository.PortalUserRepository
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
@@ -24,6 +26,7 @@ class NoticeService(
     private val noticeViewRepository: NoticeViewRepository,
     private val portalUserRepository: PortalUserRepository,
     private val adminAuthorizer: AdminAuthorizer,
+    private val notificationService: NotificationService,
 ) {
 
     @Transactional(readOnly = true)
@@ -42,7 +45,7 @@ class NoticeService(
         val user = portalUserRepository.findByAuthEmail(email)
             .orElseThrow { UserNotFoundException() }
 
-        // 같은 유저의 재조회는 조회수에 반영하지 않는다.
+        // 같은 유저의 재조회는 조회수 반영하지 않음.
         if (!noticeViewRepository.existsByIdNoticeIdAndIdUserId(noticeId, user.id)) {
             noticeViewRepository.save(NoticeView(NoticeViewId(noticeId, user.id), notice, user))
             notice.views += 1
@@ -56,14 +59,26 @@ class NoticeService(
         val author = portalUserRepository.findByAuthEmail(email)
             .orElseThrow { UserNotFoundException() }
 
-        val notice = Notice(
-            source = NoticeSource.PORTAL,
-            title = request.title,
-            contentMd = request.contentMd,
-            author = author,
-            isPinned = request.isPinned,
+        val notice = noticeRepository.save(
+            Notice(
+                source = NoticeSource.PORTAL,
+                title = request.title,
+                contentMd = request.contentMd,
+                author = author,
+                isPinned = request.isPinned,
+            )
         )
-        return NoticeResponse.from(noticeRepository.save(notice))
+
+        // 새 공지를 전체 유저에게 알림으로 발송.(작성자 제외)
+        notificationService.fanOut(
+            type = NotificationType.NOTICE,
+            title = "새 공지가 올라왔어요",
+            body = notice.title,
+            actionLabel = "보러가기",
+            actionHref = "/notices/${notice.id}",
+            excludeUserId = author.id,
+        )
+        return NoticeResponse.from(notice)
     }
 
     @Transactional
