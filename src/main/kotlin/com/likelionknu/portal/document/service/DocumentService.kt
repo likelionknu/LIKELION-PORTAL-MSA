@@ -11,6 +11,8 @@ import com.likelionknu.portal.document.data.dto.response.DocumentSummaryResponse
 import com.likelionknu.portal.document.data.entity.Document
 import com.likelionknu.portal.document.data.enums.DocumentCategory
 import com.likelionknu.portal.document.data.repository.DocumentRepository
+import com.likelionknu.portal.notification.data.enums.NotificationType
+import com.likelionknu.portal.notification.service.NotificationService
 import com.likelionknu.portal.user.data.repository.PortalUserRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -22,6 +24,7 @@ class DocumentService(
     private val portalUserRepository: PortalUserRepository,
     private val adminAuthorizer: AdminAuthorizer,
     private val authorNameResolver: AuthorNameResolver,
+    private val notificationService: NotificationService,
 ) {
 
     @Transactional
@@ -39,6 +42,16 @@ class DocumentService(
             author = author,
         )
         val saved = documentRepository.save(document)
+
+        // 새 문서를 전체 유저에게 알림으로 발송.
+        notificationService.fanOut(
+            type = NotificationType.SYSTEM,
+            title = "새 문서가 등록되었어요",
+            body = saved.title,
+            actionLabel = "보러가기",
+            actionHref = "/documents/${saved.id}",
+            excludeUserId = null,
+        )
         return DocumentResponse.from(saved, authorNameResolver.resolve(saved.author.authEmail))
     }
 

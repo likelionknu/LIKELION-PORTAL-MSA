@@ -7,6 +7,8 @@ import com.likelionknu.portal.common.exception.UserNotFoundException
 import com.likelionknu.portal.schedule.data.dto.request.ScheduleCreateRequest
 import com.likelionknu.portal.schedule.data.dto.request.ScheduleUpdateRequest
 import com.likelionknu.portal.schedule.data.dto.response.ScheduleResponse
+import com.likelionknu.portal.notification.data.enums.NotificationType
+import com.likelionknu.portal.notification.service.NotificationService
 import com.likelionknu.portal.schedule.data.entity.Schedule
 import com.likelionknu.portal.schedule.data.repository.ScheduleRepository
 import com.likelionknu.portal.user.data.repository.PortalUserRepository
@@ -22,6 +24,7 @@ class ScheduleService(
     private val scheduleRepository: ScheduleRepository,
     private val portalUserRepository: PortalUserRepository,
     private val adminAuthorizer: AdminAuthorizer,
+    private val notificationService: NotificationService,
 ) {
 
     @Transactional
@@ -41,7 +44,18 @@ class ScheduleService(
             description = request.description,
             createdBy = createdBy,
         )
-        return ScheduleResponse.from(scheduleRepository.save(schedule))
+        val saved = scheduleRepository.save(schedule)
+
+        // 새 일정을 전체 유저에게 알림으로 발송.
+        notificationService.fanOut(
+            type = NotificationType.SYSTEM,
+            title = "새 일정이 등록되었어요",
+            body = saved.title,
+            actionLabel = "보러가기",
+            actionHref = "/calendar",
+            excludeUserId = null,
+        )
+        return ScheduleResponse.from(saved)
     }
 
     @Transactional

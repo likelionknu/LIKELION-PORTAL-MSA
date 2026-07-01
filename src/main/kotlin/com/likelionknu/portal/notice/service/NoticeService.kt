@@ -72,14 +72,14 @@ class NoticeService(
             )
         )
 
-        // 새 공지를 전체 유저에게 알림으로 발송.(작성자 제외)
+        // 새 공지를 전체 유저에게 알림으로 발송 (작성자 본인 포함).
         notificationService.fanOut(
             type = NotificationType.NOTICE,
             title = "새 공지가 올라왔어요",
             body = notice.title,
             actionLabel = "보러가기",
             actionHref = "/notices/${notice.id}",
-            excludeUserId = author.id,
+            excludeUserId = null,
         )
         return NoticeResponse.from(notice, authorNameResolver.resolve(author.authEmail))
     }

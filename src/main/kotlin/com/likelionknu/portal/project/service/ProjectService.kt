@@ -59,14 +59,14 @@ class ProjectService(
 
         val tags = saveTags(project, request.tags)
 
-        // 새 프로젝트를 전체 유저에게 알림으로 뿌린다(등록자 제외).
+        // 새 프로젝트를 전체 유저에게 알림으로 뿌린다 (등록자 본인 포함).
         notificationService.fanOut(
             type = NotificationType.PROJECT,
             title = "새 프로젝트가 공유되었어요",
             body = "\"${project.title}\" 프로젝트가 등록되었어요.",
             actionLabel = "보러가기",
             actionHref = "/projects/${project.id}",
-            excludeUserId = author.id,
+            excludeUserId = null,
         )
         return ProjectDetailResponse.of(project, tags, authorNameResolver.resolve(author.authEmail))
     }
