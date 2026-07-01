@@ -12,6 +12,8 @@ class ScheduleNotFoundException : PortalException("일정을 찾을 수 없습�
 
 class ProjectNotFoundException : PortalException("프로젝트를 찾을 수 없습니다.")
 
+class NotificationNotFoundException : PortalException("알림을 찾을 수 없습니다.")
+
 class ForbiddenException(message: String = "권한이 없습니다.") : PortalException(message)
 
 class BadRequestException(message: String) : PortalException(message)
