@@ -1,6 +1,7 @@
 package com.likelionknu.portal.notice.service
 
 import com.likelionknu.portal.common.auth.AdminAuthorizer
+import com.likelionknu.portal.common.auth.AuthorNameResolver
 import com.likelionknu.portal.common.exception.NoticeNotFoundException
 import com.likelionknu.portal.common.exception.UserNotFoundException
 import com.likelionknu.portal.notice.data.dto.request.NoticeCreateRequest
@@ -26,6 +27,7 @@ class NoticeService(
     private val noticeViewRepository: NoticeViewRepository,
     private val portalUserRepository: PortalUserRepository,
     private val adminAuthorizer: AdminAuthorizer,
+    private val authorNameResolver: AuthorNameResolver,
     private val notificationService: NotificationService,
 ) {
 
@@ -35,7 +37,8 @@ class NoticeService(
             .findAllByOrderByIsPinnedDescPublishedAtDesc(Pageable.unpaged())
             .content
         val filtered = if (source != null) notices.filter { it.source == source } else notices
-        return filtered.map { NoticeSummaryResponse.from(it) }
+        val nameMap = authorNameResolver.resolveAll(filtered.map { it.author.authEmail })
+        return filtered.map { NoticeSummaryResponse.from(it, nameMap[it.author.authEmail] ?: it.author.authEmail) }
     }
 
     @Transactional
@@ -50,7 +53,7 @@ class NoticeService(
             noticeViewRepository.save(NoticeView(NoticeViewId(noticeId, user.id), notice, user))
             notice.views += 1
         }
-        return NoticeResponse.from(notice)
+        return NoticeResponse.from(notice, authorNameResolver.resolve(notice.author.authEmail))
     }
 
     @Transactional
@@ -78,7 +81,7 @@ class NoticeService(
             actionHref = "/notices/${notice.id}",
             excludeUserId = author.id,
         )
-        return NoticeResponse.from(notice)
+        return NoticeResponse.from(notice, authorNameResolver.resolve(author.authEmail))
     }
 
     @Transactional
@@ -88,7 +91,7 @@ class NoticeService(
 
         notice.title = request.title
         notice.contentMd = request.contentMd
-        return NoticeResponse.from(notice)
+        return NoticeResponse.from(notice, authorNameResolver.resolve(notice.author.authEmail))
     }
 
     @Transactional
@@ -106,7 +109,7 @@ class NoticeService(
         val notice = findPortalNotice(noticeId)
 
         notice.isPinned = !notice.isPinned
-        return NoticeResponse.from(notice)
+        return NoticeResponse.from(notice, authorNameResolver.resolve(notice.author.authEmail))
     }
 
     private fun findPortalNotice(noticeId: Long): Notice {

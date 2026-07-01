@@ -1,6 +1,7 @@
 package com.likelionknu.portal.project.service
 
 import com.likelionknu.portal.common.auth.AdminAuthorizer
+import com.likelionknu.portal.common.auth.AuthorNameResolver
 import com.likelionknu.portal.common.exception.ProjectNotFoundException
 import com.likelionknu.portal.common.exception.UserNotFoundException
 import com.likelionknu.portal.common.response.PageResponse
@@ -31,6 +32,7 @@ class ProjectService(
     private val projectLikeRepository: ProjectLikeRepository,
     private val portalUserRepository: PortalUserRepository,
     private val adminAuthorizer: AdminAuthorizer,
+    private val authorNameResolver: AuthorNameResolver,
     private val notificationService: NotificationService,
 ) {
 
@@ -66,7 +68,7 @@ class ProjectService(
             actionHref = "/projects/${project.id}",
             excludeUserId = author.id,
         )
-        return ProjectDetailResponse.of(project, tags)
+        return ProjectDetailResponse.of(project, tags, authorNameResolver.resolve(author.authEmail))
     }
 
     @Transactional(readOnly = true)
@@ -77,14 +79,17 @@ class ProjectService(
         } else {
             projectRepository.findAllByHiddenAtIsNullOrderByCreatedAtDesc(pageable)
         }
-        return PageResponse.from(projects.map { ProjectSummaryResponse.of(it, findTags(it.id)) })
+        val nameMap = authorNameResolver.resolveAll(projects.content.map { it.author.authEmail })
+        return PageResponse.from(
+            projects.map { ProjectSummaryResponse.of(it, findTags(it.id), nameMap[it.author.authEmail] ?: it.author.authEmail) }
+        )
     }
 
     @Transactional
     fun getDetail(projectId: Long): ProjectDetailResponse {
         val project = findVisibleProject(projectId)
         project.views += 1
-        return ProjectDetailResponse.of(project, findTags(project.id))
+        return ProjectDetailResponse.of(project, findTags(project.id), authorNameResolver.resolve(project.author.authEmail))
     }
 
     @Transactional
@@ -105,7 +110,7 @@ class ProjectService(
 
         projectTagRepository.deleteAllByIdProjectId(project.id)
         val tags = saveTags(project, request.tags)
-        return ProjectDetailResponse.of(project, tags)
+        return ProjectDetailResponse.of(project, tags, authorNameResolver.resolve(project.author.authEmail))
     }
 
     @Transactional
@@ -115,7 +120,7 @@ class ProjectService(
             .orElseThrow { ProjectNotFoundException() }
 
         project.hiddenAt = if (project.hiddenAt == null) LocalDateTime.now() else null
-        return ProjectDetailResponse.of(project, findTags(project.id))
+        return ProjectDetailResponse.of(project, findTags(project.id), authorNameResolver.resolve(project.author.authEmail))
     }
 
     @Transactional

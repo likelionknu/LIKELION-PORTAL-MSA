@@ -12,17 +12,19 @@ data class NoticeSummaryResponse(
     val externalUrl: String?,
     val isPinned: Boolean,
     val views: Int,
+    val authorName: String,
     val authorEmail: String,
     val publishedAt: LocalDateTime,
 ) {
     companion object {
-        fun from(notice: Notice): NoticeSummaryResponse = NoticeSummaryResponse(
+        fun from(notice: Notice, authorName: String): NoticeSummaryResponse = NoticeSummaryResponse(
             id = notice.id,
             source = notice.source,
             title = notice.title,
             externalUrl = notice.externalUrl,
             isPinned = notice.isPinned,
             views = notice.views,
+            authorName = authorName,
             authorEmail = notice.author.authEmail,
             publishedAt = notice.publishedAt,
         )

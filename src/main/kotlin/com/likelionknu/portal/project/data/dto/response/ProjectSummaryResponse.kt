@@ -15,6 +15,7 @@ data class ProjectSummaryResponse(
     val thumbnailColor: String?,
     val githubUrl: String?,
     val demoUrl: String?,
+    val authorName: String,
     val authorEmail: String,
     val likesCount: Int,
     val views: Int,
@@ -23,7 +24,7 @@ data class ProjectSummaryResponse(
     val createdAt: LocalDateTime,
 ) {
     companion object {
-        fun of(project: Project, tags: List<String>): ProjectSummaryResponse = ProjectSummaryResponse(
+        fun of(project: Project, tags: List<String>, authorName: String): ProjectSummaryResponse = ProjectSummaryResponse(
             id = project.id,
             title = project.title,
             summary = project.summary,
@@ -32,6 +33,7 @@ data class ProjectSummaryResponse(
             thumbnailColor = project.thumbnailColor,
             githubUrl = project.githubUrl,
             demoUrl = project.demoUrl,
+            authorName = authorName,
             authorEmail = project.author.authEmail,
             likesCount = project.likesCount,
             views = project.views,

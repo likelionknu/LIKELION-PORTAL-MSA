@@ -1,6 +1,7 @@
 package com.likelionknu.portal.document.service
 
 import com.likelionknu.portal.common.auth.AdminAuthorizer
+import com.likelionknu.portal.common.auth.AuthorNameResolver
 import com.likelionknu.portal.common.exception.DocumentNotFoundException
 import com.likelionknu.portal.common.exception.UserNotFoundException
 import com.likelionknu.portal.document.data.dto.request.DocumentCreateRequest
@@ -20,6 +21,7 @@ class DocumentService(
     private val documentRepository: DocumentRepository,
     private val portalUserRepository: PortalUserRepository,
     private val adminAuthorizer: AdminAuthorizer,
+    private val authorNameResolver: AuthorNameResolver,
 ) {
 
     @Transactional
@@ -36,7 +38,8 @@ class DocumentService(
             pinned = request.pinned,
             author = author,
         )
-        return DocumentResponse.from(documentRepository.save(document))
+        val saved = documentRepository.save(document)
+        return DocumentResponse.from(saved, authorNameResolver.resolve(saved.author.authEmail))
     }
 
     @Transactional
@@ -49,7 +52,7 @@ class DocumentService(
         document.summary = request.summary
         document.bodyMd = request.bodyMd
         document.pinned = request.pinned
-        return DocumentResponse.from(document)
+        return DocumentResponse.from(document, authorNameResolver.resolve(document.author.authEmail))
     }
 
     @Transactional
@@ -66,7 +69,7 @@ class DocumentService(
         val document = findActiveDocument(documentId)
 
         document.pinned = !document.pinned
-        return DocumentResponse.from(document)
+        return DocumentResponse.from(document, authorNameResolver.resolve(document.author.authEmail))
     }
 
     @Transactional(readOnly = true)
@@ -76,12 +79,14 @@ class DocumentService(
         } else {
             documentRepository.findAllByDeletedAtIsNullOrderByPinnedDescCreatedAtDesc()
         }
-        return documents.map { DocumentSummaryResponse.from(it) }
+        val nameMap = authorNameResolver.resolveAll(documents.map { it.author.authEmail })
+        return documents.map { DocumentSummaryResponse.from(it, nameMap[it.author.authEmail] ?: it.author.authEmail) }
     }
 
     @Transactional(readOnly = true)
     fun getDetail(documentId: Long): DocumentResponse {
-        return DocumentResponse.from(findActiveDocument(documentId))
+        val document = findActiveDocument(documentId)
+        return DocumentResponse.from(document, authorNameResolver.resolve(document.author.authEmail))
     }
 
     private fun findActiveDocument(documentId: Long): Document {

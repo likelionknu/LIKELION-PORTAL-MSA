@@ -11,18 +11,20 @@ data class DocumentResponse(
     val summary: String?,
     val bodyMd: String,
     val pinned: Boolean,
+    val authorName: String,
     val authorEmail: String,
     val createdAt: LocalDateTime,
     val updatedAt: LocalDateTime,
 ) {
     companion object {
-        fun from(document: Document): DocumentResponse = DocumentResponse(
+        fun from(document: Document, authorName: String): DocumentResponse = DocumentResponse(
             id = document.id,
             title = document.title,
             category = document.category,
             summary = document.summary,
             bodyMd = document.bodyMd,
             pinned = document.pinned,
+            authorName = authorName,
             authorEmail = document.author.authEmail,
             createdAt = document.createdAt,
             updatedAt = document.updatedAt,
