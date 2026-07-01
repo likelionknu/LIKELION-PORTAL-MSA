@@ -3,14 +3,17 @@ package com.likelionknu.portal.project.controller
 import com.likelionknu.portal.common.response.ApiResponse
 import com.likelionknu.portal.common.response.PageResponse
 import com.likelionknu.portal.project.data.dto.request.ProjectCreateRequest
+import com.likelionknu.portal.project.data.dto.request.ProjectUpdateRequest
 import com.likelionknu.portal.project.data.dto.response.ProjectDetailResponse
 import com.likelionknu.portal.project.data.dto.response.ProjectSummaryResponse
 import com.likelionknu.portal.project.data.enums.ProjectCategory
 import com.likelionknu.portal.project.service.ProjectService
 import jakarta.validation.Valid
+import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
@@ -45,5 +48,31 @@ class ProjectController(
         @PathVariable id: Long,
     ): ApiResponse<ProjectDetailResponse> {
         return ApiResponse.ok(projectService.getDetail(id))
+    }
+
+    @PutMapping("/{id}")
+    fun update(
+        @RequestHeader("X-User-Email") email: String,
+        @PathVariable id: Long,
+        @Valid @RequestBody request: ProjectUpdateRequest,
+    ): ApiResponse<ProjectDetailResponse> {
+        return ApiResponse.ok(projectService.update(email, id, request))
+    }
+
+    @DeleteMapping("/{id}")
+    fun delete(
+        @RequestHeader("X-User-Email") email: String,
+        @PathVariable id: Long,
+    ): ApiResponse<Unit?> {
+        projectService.delete(email, id)
+        return ApiResponse.ok<Unit?>(null)
+    }
+
+    @PutMapping("/{id}/hide")
+    fun toggleHide(
+        @RequestHeader("X-User-Email") email: String,
+        @PathVariable id: Long,
+    ): ApiResponse<ProjectDetailResponse> {
+        return ApiResponse.ok(projectService.toggleHide(email, id))
     }
 }

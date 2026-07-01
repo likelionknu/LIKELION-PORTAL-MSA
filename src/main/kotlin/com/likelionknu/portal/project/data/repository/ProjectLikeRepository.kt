@@ -7,4 +7,5 @@ import org.springframework.data.jpa.repository.JpaRepository
 interface ProjectLikeRepository : JpaRepository<ProjectLike, ProjectLikeId> {
     fun existsByIdProjectIdAndIdUserId(projectId: Long, userId: Long): Boolean
     fun countByIdProjectId(projectId: Long): Int
+    fun deleteAllByIdProjectId(projectId: Long)
 }

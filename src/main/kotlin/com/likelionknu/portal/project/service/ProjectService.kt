@@ -1,15 +1,18 @@
 package com.likelionknu.portal.project.service
 
+import com.likelionknu.portal.common.auth.AdminAuthorizer
 import com.likelionknu.portal.common.exception.ProjectNotFoundException
 import com.likelionknu.portal.common.exception.UserNotFoundException
 import com.likelionknu.portal.common.response.PageResponse
 import com.likelionknu.portal.project.data.dto.request.ProjectCreateRequest
+import com.likelionknu.portal.project.data.dto.request.ProjectUpdateRequest
 import com.likelionknu.portal.project.data.dto.response.ProjectDetailResponse
 import com.likelionknu.portal.project.data.dto.response.ProjectSummaryResponse
 import com.likelionknu.portal.project.data.entity.Project
 import com.likelionknu.portal.project.data.entity.ProjectTag
 import com.likelionknu.portal.project.data.entity.ProjectTagId
 import com.likelionknu.portal.project.data.enums.ProjectCategory
+import com.likelionknu.portal.project.data.repository.ProjectLikeRepository
 import com.likelionknu.portal.project.data.repository.ProjectRepository
 import com.likelionknu.portal.project.data.repository.ProjectTagRepository
 import com.likelionknu.portal.user.data.repository.PortalUserRepository
@@ -17,12 +20,15 @@ import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.time.LocalDateTime
 
 @Service
 class ProjectService(
     private val projectRepository: ProjectRepository,
     private val projectTagRepository: ProjectTagRepository,
+    private val projectLikeRepository: ProjectLikeRepository,
     private val portalUserRepository: PortalUserRepository,
+    private val adminAuthorizer: AdminAuthorizer,
 ) {
 
     @Transactional
@@ -63,15 +69,60 @@ class ProjectService(
 
     @Transactional
     fun getDetail(projectId: Long): ProjectDetailResponse {
+        val project = findVisibleProject(projectId)
+        project.views += 1
+        return ProjectDetailResponse.of(project, findTags(project.id))
+    }
+
+    @Transactional
+    fun update(email: String, projectId: Long, request: ProjectUpdateRequest): ProjectDetailResponse {
+        adminAuthorizer.requireAdmin(email)
+        val project = findVisibleProject(projectId)
+
+        project.title = request.title
+        project.summary = request.summary
+        project.description = request.description
+        project.category = request.category
+        project.status = request.status
+        project.thumbnailColor = request.thumbnailColor
+        project.githubUrl = request.githubUrl
+        project.demoUrl = request.demoUrl
+        project.startedAt = request.startedAt
+        project.contributorsCount = request.contributorsCount
+
+        projectTagRepository.deleteAllByIdProjectId(project.id)
+        val tags = saveTags(project, request.tags)
+        return ProjectDetailResponse.of(project, tags)
+    }
+
+    @Transactional
+    fun toggleHide(email: String, projectId: Long): ProjectDetailResponse {
+        adminAuthorizer.requireAdmin(email)
         val project = projectRepository.findById(projectId)
             .orElseThrow { ProjectNotFoundException() }
-        // 숨김 처리된 프로젝트는 노출하지 않는다.
+
+        project.hiddenAt = if (project.hiddenAt == null) LocalDateTime.now() else null
+        return ProjectDetailResponse.of(project, findTags(project.id))
+    }
+
+    @Transactional
+    fun delete(email: String, projectId: Long) {
+        adminAuthorizer.requireAdmin(email)
+        val project = projectRepository.findById(projectId)
+            .orElseThrow { ProjectNotFoundException() }
+
+        projectTagRepository.deleteAllByIdProjectId(projectId)
+        projectLikeRepository.deleteAllByIdProjectId(projectId)
+        projectRepository.delete(project)
+    }
+
+    private fun findVisibleProject(projectId: Long): Project {
+        val project = projectRepository.findById(projectId)
+            .orElseThrow { ProjectNotFoundException() }
         if (project.hiddenAt != null) {
             throw ProjectNotFoundException()
         }
-
-        project.views += 1
-        return ProjectDetailResponse.of(project, findTags(project.id))
+        return project
     }
 
     private fun saveTags(project: Project, tags: List<String>): List<String> {
