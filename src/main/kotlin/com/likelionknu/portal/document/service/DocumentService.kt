@@ -6,7 +6,9 @@ import com.likelionknu.portal.common.exception.UserNotFoundException
 import com.likelionknu.portal.document.data.dto.request.DocumentCreateRequest
 import com.likelionknu.portal.document.data.dto.request.DocumentUpdateRequest
 import com.likelionknu.portal.document.data.dto.response.DocumentResponse
+import com.likelionknu.portal.document.data.dto.response.DocumentSummaryResponse
 import com.likelionknu.portal.document.data.entity.Document
+import com.likelionknu.portal.document.data.enums.DocumentCategory
 import com.likelionknu.portal.document.data.repository.DocumentRepository
 import com.likelionknu.portal.user.data.repository.PortalUserRepository
 import org.springframework.stereotype.Service
@@ -65,6 +67,21 @@ class DocumentService(
 
         document.pinned = !document.pinned
         return DocumentResponse.from(document)
+    }
+
+    @Transactional(readOnly = true)
+    fun getDocuments(category: DocumentCategory?): List<DocumentSummaryResponse> {
+        val documents = if (category != null) {
+            documentRepository.findAllByDeletedAtIsNullAndCategoryOrderByCreatedAtDesc(category)
+        } else {
+            documentRepository.findAllByDeletedAtIsNullOrderByPinnedDescCreatedAtDesc()
+        }
+        return documents.map { DocumentSummaryResponse.from(it) }
+    }
+
+    @Transactional(readOnly = true)
+    fun getDetail(documentId: Long): DocumentResponse {
+        return DocumentResponse.from(findActiveDocument(documentId))
     }
 
     private fun findActiveDocument(documentId: Long): Document {

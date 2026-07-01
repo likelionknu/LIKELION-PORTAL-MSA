@@ -6,6 +6,7 @@ import com.likelionknu.portal.schedule.data.dto.request.ScheduleUpdateRequest
 import com.likelionknu.portal.schedule.data.dto.response.ScheduleResponse
 import com.likelionknu.portal.schedule.service.ScheduleService
 import jakarta.validation.Valid
+import org.springframework.format.annotation.DateTimeFormat
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -14,13 +15,23 @@ import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
+import java.time.LocalDate
 
 @RestController
 @RequestMapping("/v1/schedules")
 class ScheduleController(
     private val scheduleService: ScheduleService,
 ) {
+
+    @GetMapping
+    fun getSchedules(
+        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) start: LocalDate?,
+        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) end: LocalDate?,
+    ): ApiResponse<List<ScheduleResponse>> {
+        return ApiResponse.ok(scheduleService.getSchedules(start, end))
+    }
 
     @PostMapping
     fun create(

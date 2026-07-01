@@ -10,9 +10,12 @@ import com.likelionknu.portal.schedule.data.dto.response.ScheduleResponse
 import com.likelionknu.portal.schedule.data.entity.Schedule
 import com.likelionknu.portal.schedule.data.repository.ScheduleRepository
 import com.likelionknu.portal.user.data.repository.PortalUserRepository
+import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.LocalTime
 
 @Service
 class ScheduleService(
@@ -68,6 +71,17 @@ class ScheduleService(
     fun getDetail(email: String, scheduleId: Long): ScheduleResponse {
         adminAuthorizer.requireAdmin(email)
         return ScheduleResponse.from(findSchedule(scheduleId))
+    }
+
+    @Transactional(readOnly = true)
+    fun getSchedules(start: LocalDate?, end: LocalDate?): List<ScheduleResponse> {
+        val schedules = if (start != null && end != null) {
+            // 달력: 해당 기간과 겹치는 일정
+            scheduleRepository.findAllInRange(start.atStartOfDay(), end.atTime(LocalTime.MAX))
+        } else {
+            scheduleRepository.findAll(Sort.by(Sort.Direction.ASC, "startAt"))
+        }
+        return schedules.map { ScheduleResponse.from(it) }
     }
 
     private fun findSchedule(scheduleId: Long): Schedule =

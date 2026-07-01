@@ -6,19 +6,49 @@ import com.likelionknu.portal.common.exception.UserNotFoundException
 import com.likelionknu.portal.notice.data.dto.request.NoticeCreateRequest
 import com.likelionknu.portal.notice.data.dto.request.NoticeUpdateRequest
 import com.likelionknu.portal.notice.data.dto.response.NoticeResponse
+import com.likelionknu.portal.notice.data.dto.response.NoticeSummaryResponse
 import com.likelionknu.portal.notice.data.entity.Notice
+import com.likelionknu.portal.notice.data.entity.NoticeView
+import com.likelionknu.portal.notice.data.entity.NoticeViewId
 import com.likelionknu.portal.notice.data.enums.NoticeSource
 import com.likelionknu.portal.notice.data.repository.NoticeRepository
+import com.likelionknu.portal.notice.data.repository.NoticeViewRepository
 import com.likelionknu.portal.user.data.repository.PortalUserRepository
+import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
 @Service
 class NoticeService(
     private val noticeRepository: NoticeRepository,
+    private val noticeViewRepository: NoticeViewRepository,
     private val portalUserRepository: PortalUserRepository,
     private val adminAuthorizer: AdminAuthorizer,
 ) {
+
+    @Transactional(readOnly = true)
+    fun getNotices(source: NoticeSource?): List<NoticeSummaryResponse> {
+        val notices = noticeRepository
+            .findAllByOrderByIsPinnedDescPublishedAtDesc(Pageable.unpaged())
+            .content
+        val filtered = if (source != null) notices.filter { it.source == source } else notices
+        return filtered.map { NoticeSummaryResponse.from(it) }
+    }
+
+    @Transactional
+    fun getDetail(email: String, noticeId: Long): NoticeResponse {
+        val notice = noticeRepository.findById(noticeId)
+            .orElseThrow { NoticeNotFoundException() }
+        val user = portalUserRepository.findByAuthEmail(email)
+            .orElseThrow { UserNotFoundException() }
+
+        // 같은 유저의 재조회는 조회수에 반영하지 않는다.
+        if (!noticeViewRepository.existsByIdNoticeIdAndIdUserId(noticeId, user.id)) {
+            noticeViewRepository.save(NoticeView(NoticeViewId(noticeId, user.id), notice, user))
+            notice.views += 1
+        }
+        return NoticeResponse.from(notice)
+    }
 
     @Transactional
     fun create(email: String, request: NoticeCreateRequest): NoticeResponse {
