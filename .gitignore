@@ -19,9 +19,13 @@ out/
 secret.yml
 *-secret.yml
 
+# 로컬 설정 (시크릿 포함 — 각자 로컬에만 둠)
+application-local.yml
+
 # 인증서 / 키
 *.p12
 *.jks
 *.pem
 /config/
 certs/
+src/test/
