@@ -39,6 +39,9 @@ class Project(
     var thumbnailColor: String? = null,
 
     @Column(length = 500)
+    var thumbnailUrl: String? = null,
+
+    @Column(length = 500)
     var githubUrl: String? = null,
 
     @Column(length = 500)

@@ -26,6 +26,9 @@ data class ProjectCreateRequest(
     @field:Size(max = 64, message = "썸네일 색상은 64자 이하여야 합니다.")
     val thumbnailColor: String? = null,
 
+    @field:Size(max = 500, message = "대표 이미지 URL은 500자 이하여야 합니다.")
+    val thumbnailUrl: String? = null,
+
     @field:Size(max = 500, message = "GitHub URL은 500자 이하여야 합니다.")
     val githubUrl: String? = null,
 

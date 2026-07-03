@@ -2,6 +2,11 @@ spring:
   application:
     name: portal-service
 
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 10MB
+
   jpa:
     database-platform: org.hibernate.dialect.MariaDBDialect
     hibernate:
@@ -33,3 +38,12 @@ services:
     url: ${SERVICES_AUTH_URL:http://localhost:8080}
   ecampus:
     url: ${SERVICES_ECAMPUS_URL:http://localhost:8083}
+
+cloud:
+  aws:
+    region: ${AWS_REGION:ap-northeast-2}
+    s3:
+      bucket: ${AWS_S3_BUCKET:ecampus-admin-assets}
+    credentials:
+      accessKey: ${AWS_ACCESS_KEY:}
+      secretKey: ${AWS_SECRET_KEY:}

@@ -53,6 +53,7 @@ class ProjectService(
                 category = request.category,
                 author = author,
                 thumbnailColor = request.thumbnailColor,
+                thumbnailUrl = request.thumbnailUrl,
                 githubUrl = request.githubUrl,
                 demoUrl = request.demoUrl,
                 status = request.status,
@@ -107,7 +108,7 @@ class ProjectService(
                     it,
                     findTags(it.id),
                     nameMap[it.author.authEmail] ?: it.author.authEmail,
-                    liked = it.id in likedIds,
+                    likedByMe = it.id in likedIds,
                 )
             }
         )
@@ -158,6 +159,7 @@ class ProjectService(
         project.category = request.category
         project.status = request.status
         project.thumbnailColor = request.thumbnailColor
+        project.thumbnailUrl = request.thumbnailUrl
         project.githubUrl = request.githubUrl
         project.demoUrl = request.demoUrl
         project.startedAt = request.startedAt
