@@ -10,7 +10,10 @@ import com.likelionknu.portal.project.data.dto.request.ProjectCreateRequest
 import com.likelionknu.portal.project.data.dto.request.ProjectUpdateRequest
 import com.likelionknu.portal.project.data.dto.response.ProjectDetailResponse
 import com.likelionknu.portal.project.data.dto.response.ProjectSummaryResponse
+import com.likelionknu.portal.project.data.dto.response.ProjectLikeResponse
 import com.likelionknu.portal.project.data.entity.Project
+import com.likelionknu.portal.project.data.entity.ProjectLike
+import com.likelionknu.portal.project.data.entity.ProjectLikeId
 import com.likelionknu.portal.project.data.entity.ProjectTag
 import com.likelionknu.portal.project.data.entity.ProjectTagId
 import com.likelionknu.portal.project.data.enums.ProjectCategory
@@ -97,16 +100,51 @@ class ProjectService(
         }
 
         val nameMap = authorNameResolver.resolveAll(projects.content.map { it.author.authEmail })
+        val likedIds = likedProjectIds(email)
         return PageResponse.from(
-            projects.map { ProjectSummaryResponse.of(it, findTags(it.id), nameMap[it.author.authEmail] ?: it.author.authEmail) }
+            projects.map {
+                ProjectSummaryResponse.of(
+                    it,
+                    findTags(it.id),
+                    nameMap[it.author.authEmail] ?: it.author.authEmail,
+                    liked = it.id in likedIds,
+                )
+            }
         )
     }
 
     @Transactional
-    fun getDetail(projectId: Long): ProjectDetailResponse {
+    fun getDetail(email: String?, projectId: Long): ProjectDetailResponse {
         val project = findVisibleProject(projectId)
         project.views += 1
-        return ProjectDetailResponse.of(project, findTags(project.id), authorNameResolver.resolve(project.author.authEmail))
+        val liked = email != null && likedProjectIds(email).contains(project.id)
+        return ProjectDetailResponse.of(project, findTags(project.id), authorNameResolver.resolve(project.author.authEmail), liked)
+    }
+
+    @Transactional
+    fun toggleLike(email: String, projectId: Long): ProjectLikeResponse {
+        val user = portalUserRepository.findByAuthEmail(email)
+            .orElseThrow { UserNotFoundException() }
+        val project = findVisibleProject(projectId)
+
+        val liked: Boolean
+        if (projectLikeRepository.existsByIdProjectIdAndIdUserId(projectId, user.id)) {
+            projectLikeRepository.deleteById(ProjectLikeId(projectId, user.id))
+            project.likesCount = maxOf(0, project.likesCount - 1)
+            liked = false
+        } else {
+            projectLikeRepository.save(ProjectLike(ProjectLikeId(projectId, user.id), project, user))
+            project.likesCount += 1
+            liked = true
+        }
+        return ProjectLikeResponse(liked = liked, likesCount = project.likesCount)
+    }
+
+    /** 해당 유저가 좋아요한 프로젝트 id 집합 (email 없으면 빈 집합). */
+    private fun likedProjectIds(email: String?): Set<Long> {
+        if (email == null) return emptySet()
+        val user = portalUserRepository.findByAuthEmail(email).orElse(null) ?: return emptySet()
+        return projectLikeRepository.findAllByIdUserId(user.id).map { it.id.projectId }.toSet()
     }
 
     @Transactional

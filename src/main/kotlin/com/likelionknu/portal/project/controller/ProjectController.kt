@@ -5,6 +5,7 @@ import com.likelionknu.portal.common.response.PageResponse
 import com.likelionknu.portal.project.data.dto.request.ProjectCreateRequest
 import com.likelionknu.portal.project.data.dto.request.ProjectUpdateRequest
 import com.likelionknu.portal.project.data.dto.response.ProjectDetailResponse
+import com.likelionknu.portal.project.data.dto.response.ProjectLikeResponse
 import com.likelionknu.portal.project.data.dto.response.ProjectSummaryResponse
 import com.likelionknu.portal.project.data.enums.ProjectCategory
 import com.likelionknu.portal.project.service.ProjectService
@@ -48,8 +49,9 @@ class ProjectController(
     @GetMapping("/{id}")
     fun getDetail(
         @PathVariable id: Long,
+        @RequestHeader(value = "X-User-Email", required = false) email: String?,
     ): ApiResponse<ProjectDetailResponse> {
-        return ApiResponse.ok(projectService.getDetail(id))
+        return ApiResponse.ok(projectService.getDetail(email, id))
     }
 
     @PutMapping("/{id}")
@@ -76,5 +78,13 @@ class ProjectController(
         @PathVariable id: Long,
     ): ApiResponse<ProjectDetailResponse> {
         return ApiResponse.ok(projectService.toggleHide(email, id))
+    }
+
+    @PostMapping("/{id}/like")
+    fun toggleLike(
+        @RequestHeader("X-User-Email") email: String,
+        @PathVariable id: Long,
+    ): ApiResponse<ProjectLikeResponse> {
+        return ApiResponse.ok(projectService.toggleLike(email, id))
     }
 }

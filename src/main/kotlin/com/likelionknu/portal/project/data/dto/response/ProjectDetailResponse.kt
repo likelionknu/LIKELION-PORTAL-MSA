@@ -20,6 +20,7 @@ data class ProjectDetailResponse(
     val authorName: String,
     val authorEmail: String,
     val likesCount: Int,
+    val liked: Boolean,
     val views: Int,
     val contributorsCount: Int,
     val startedAt: LocalDate?,
@@ -29,7 +30,12 @@ data class ProjectDetailResponse(
     val updatedAt: LocalDateTime,
 ) {
     companion object {
-        fun of(project: Project, tags: List<String>, authorName: String): ProjectDetailResponse = ProjectDetailResponse(
+        fun of(
+            project: Project,
+            tags: List<String>,
+            authorName: String,
+            liked: Boolean = false,
+        ): ProjectDetailResponse = ProjectDetailResponse(
             id = project.id,
             title = project.title,
             summary = project.summary,
@@ -42,6 +48,7 @@ data class ProjectDetailResponse(
             authorName = authorName,
             authorEmail = project.author.authEmail,
             likesCount = project.likesCount,
+            liked = liked,
             views = project.views,
             contributorsCount = project.contributorsCount,
             startedAt = project.startedAt,

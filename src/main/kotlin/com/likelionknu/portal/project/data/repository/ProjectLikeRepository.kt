@@ -8,4 +8,5 @@ interface ProjectLikeRepository : JpaRepository<ProjectLike, ProjectLikeId> {
     fun existsByIdProjectIdAndIdUserId(projectId: Long, userId: Long): Boolean
     fun countByIdProjectId(projectId: Long): Int
     fun deleteAllByIdProjectId(projectId: Long)
+    fun findAllByIdUserId(userId: Long): List<ProjectLike>
 }
